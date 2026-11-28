@@ -183,7 +183,7 @@
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Condition B: Skeleton Screen (mirrors Product Detail layout) */
+    /* Condition B: Skeleton Screen */
     .skel {
       background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
       background-size: 200% 100%;
@@ -322,12 +322,12 @@
       </div>
       <label class="checkbox-row">
         <input type="checkbox" id="consent-check" />
-        <span>I confirm that I am an active smartphone or computer user and I consent to participate in this anonymous study.</span>
+        <span>I consent to participate in this anonymous usability study.</span>
       </label>
       <button id="btn-start" class="btn" disabled>Start Usability Test</button>
     </section>
 
-    <!-- VIEW 2: STOREFRONT (10 PRODUCTS FOR REALISTIC SCROLLING) -->
+    <!-- VIEW 2: STOREFRONT -->
     <section id="view-store" class="view">
       <div class="task-banner">
         <strong>Your Task:</strong> Find the <strong>AeroSound Pro Headphones</strong>, select the color <strong>Black</strong>, and add it to the cart.
@@ -399,14 +399,14 @@
       </div>
     </section>
 
-    <!-- VIEW 3A: LOADING SPINNER (3.5s) -->
+    <!-- VIEW 3A: LOADING SPINNER (5.0s) -->
     <section id="view-loading-spinner" class="view">
       <div class="spinner-wrap">
         <div class="spinner"></div>
       </div>
     </section>
 
-    <!-- VIEW 3B: SKELETON SCREEN (3.5s) -->
+    <!-- VIEW 3B: SKELETON SCREEN (5.0s) -->
     <section id="view-loading-skeleton" class="view">
       <div class="skel skel-hero"></div>
       <div class="skel skel-cat"></div>
@@ -453,7 +453,7 @@
       <p style="margin-bottom: 16px;">Please answer based on your immediate impression.</p>
 
       <form id="survey-form">
-        <!-- Cover Question 1 -->
+        <!-- Cover Question -->
         <div class="form-group">
           <label class="field-label" for="findability">1. How easy was it to find the product in the store?</label>
           <select id="findability" required>
@@ -466,31 +466,18 @@
           </select>
         </div>
 
-        <!-- Cover Question 2 -->
-        <div class="form-group">
-          <label class="field-label" for="visual-clarity">2. How clear was the layout on the product page?</label>
-          <select id="visual-clarity" required>
-            <option value="" disabled selected>Select an option...</option>
-            <option value="Very clear">Very clear</option>
-            <option value="Clear">Clear</option>
-            <option value="Neutral">Neutral</option>
-            <option value="Unclear">Unclear</option>
-            <option value="Very unclear">Very unclear</option>
-          </select>
-        </div>
-
-        <!-- RQ1: Perceived Waiting Time -->
+        <!-- RQ1: Perceived Waiting Time (No numeric anchor) -->
         <div class="form-group">
           <label class="field-label" for="estimated-time">
-            3. Roughly how many seconds did the product page take to load after you clicked it?
+            2. Roughly how many seconds did the product page take to load after you clicked it?
           </label>
-          <span class="field-hint">Enter your best estimate in seconds (decimals allowed, e.g., 2.5).</span>
-          <input type="number" id="estimated-time" step="0.1" min="0" max="120" placeholder="e.g., 3.0" required />
+          <span class="field-hint">Enter your best estimate in seconds (decimals are allowed).</span>
+          <input type="number" id="estimated-time" step="0.1" min="0" max="120" placeholder="Seconds" required />
         </div>
 
         <!-- RQ2: Task Frustration (7-point Likert) -->
         <div class="form-group">
-          <label class="field-label">4. How frustrated did you feel while waiting for the page to load?</label>
+          <label class="field-label">3. How frustrated did you feel while waiting for the page to load?</label>
           <div class="likert-scale">
             <label class="likert-option"><input type="radio" name="frustration" value="1" required /><span>1</span></label>
             <label class="likert-option"><input type="radio" name="frustration" value="2" /><span>2</span></label>
@@ -562,7 +549,7 @@
           To prevent conscious second-counting, the task was framed as a product findability test. In reality, this study investigates how different loading indicators affect <strong>perceived waiting time</strong> and <strong>user frustration</strong>.
         </p>
         <p style="margin-bottom: 0;">
-          You were randomly assigned to the <strong id="debrief-condition"></strong> condition, and the simulated loading delay was fixed at exactly <strong>3.5 seconds</strong>.
+          You were randomly assigned to the <strong id="debrief-condition"></strong> condition, and the simulated loading delay was fixed at exactly <strong>5.0 seconds</strong>.
         </p>
       </div>
       <p style="font-size: 0.85rem; color: var(--muted);">
@@ -572,12 +559,10 @@
   </div>
 
   <script>
-    // =========================================================
-    // KLISTRA IN DIN GOOGLE APPS SCRIPT WEB APP URL HÄR:
+    // Paste your Google Apps Script Web App URL here:
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyFpJiuMjxaDTVmMYf9QQxiD-v1BsFPP-uxxV1cgN-GKqhh_blPm1E1Bcqy7twE1sTQ/exec";
-    // =========================================================
 
-    const DELAY_MS = 3500;
+    const DELAY_MS = 5000;
     const params = new URLSearchParams(window.location.search);
 
     const forcedCondition = params.get("condition");
@@ -619,7 +604,6 @@
 
         const loadingViewId =
           condition === "spinner" ? "view-loading-spinner" : "view-loading-skeleton";
-        // Keep "Step 2 / 3" unchanged so attention isn't drawn to loading
         showView(loadingViewId, "Step 2 / 3");
 
         setTimeout(() => {
@@ -660,7 +644,7 @@
         estimatedTimeSec: parseFloat(document.getElementById("estimated-time").value),
         frustration: parseInt(document.querySelector('input[name="frustration"]:checked').value, 10),
         findability: document.getElementById("findability").value,
-        visualClarity: document.getElementById("visual-clarity").value,
+        visualClarity: "",
         age: parseInt(document.getElementById("age").value, 10),
         gender: document.getElementById("gender").value,
         techLevel: document.getElementById("tech-level").value,
@@ -668,8 +652,6 @@
         screenWidth: window.innerWidth,
         deviceType: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "Mobile" : "Desktop"
       };
-
-      console.log("Collected response:", payload);
 
       if (GOOGLE_SCRIPT_URL) {
         try {
