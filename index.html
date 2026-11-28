@@ -453,23 +453,10 @@
       <p style="margin-bottom: 16px;">Please answer based on your immediate impression.</p>
 
       <form id="survey-form">
-        <!-- Cover Question -->
-        <div class="form-group">
-          <label class="field-label" for="findability">1. How easy was it to find the product in the store?</label>
-          <select id="findability" required>
-            <option value="" disabled selected>Select an option...</option>
-            <option value="Very easy">Very easy</option>
-            <option value="Easy">Easy</option>
-            <option value="Neutral">Neutral</option>
-            <option value="Difficult">Difficult</option>
-            <option value="Very difficult">Very difficult</option>
-          </select>
-        </div>
-
         <!-- RQ1: Perceived Waiting Time (No numeric anchor) -->
         <div class="form-group">
           <label class="field-label" for="estimated-time">
-            2. Roughly how many seconds did the product page take to load after you clicked it?
+            1. Roughly how many seconds did the product page take to load after you clicked it?
           </label>
           <span class="field-hint">Enter your best estimate in seconds (decimals are allowed).</span>
           <input type="number" id="estimated-time" step="0.1" min="0" max="120" placeholder="Seconds" required />
@@ -477,7 +464,7 @@
 
         <!-- RQ2: Task Frustration (7-point Likert) -->
         <div class="form-group">
-          <label class="field-label">3. How frustrated did you feel while waiting for the page to load?</label>
+          <label class="field-label">2. How frustrated did you feel while waiting for the page to load?</label>
           <div class="likert-scale">
             <label class="likert-option"><input type="radio" name="frustration" value="1" required /><span>1</span></label>
             <label class="likert-option"><input type="radio" name="frustration" value="2" /><span>2</span></label>
@@ -560,8 +547,7 @@
 
   <script>
     // Paste your Google Apps Script Web App URL here:
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyFpJiuMjxaDTVmMYf9QQxiD-v1BsFPP-uxxV1cgN-GKqhh_blPm1E1Bcqy7twE1sTQ/exec";
-
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyFpJiuMjxaDTVmMYf9QQxiD-v1BsFPP-uxxV1cgN-GKqhh_blPm1E1Bcqy7twE1sTQ/exec";
     const DELAY_MS = 5000;
     const params = new URLSearchParams(window.location.search);
 
@@ -643,7 +629,7 @@
         actualDelaySec: DELAY_MS / 1000,
         estimatedTimeSec: parseFloat(document.getElementById("estimated-time").value),
         frustration: parseInt(document.querySelector('input[name="frustration"]:checked').value, 10),
-        findability: document.getElementById("findability").value,
+        findability: "",
         visualClarity: "",
         age: parseInt(document.getElementById("age").value, 10),
         gender: document.getElementById("gender").value,
