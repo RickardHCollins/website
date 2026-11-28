@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Store Usability Study</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e5e7eb;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 680px;
+    }
+
+    .top-bar {
+      background: #111827;
+      color: #fff;
+      padding: 16px 20px;
+      font-weight: 600;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .view {
+      display: none;
+      padding: 22px 20px;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .view.active { display: flex; }
+
+    h1 { font-size: 1.35rem; margin-bottom: 12px; line-height: 1.3; }
+    h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    p { font-size: 0.95rem; line-height: 1.5; color: #374151; margin-bottom: 12px; }
+
+    .info-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0 18px;
+      font-size: 0.88rem;
+      color: #4b5563;
+    }
+
+    .info-box ul { padding-left: 18px; margin-top: 6px; }
+    .info-box li { margin-bottom: 4px; }
+
+    .checkbox-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin: 12px 0 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .checkbox-row input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--primary); }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: auto;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    .task-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .product-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .thumb {
+      height: 88px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+    }
+
+    .prod-cat { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .prod-title { font-size: 0.9rem; font-weight: 600; color: var(--text); line-height: 1.25; }
+    .prod-cta { font-size: 0.78rem; color: var(--primary); font-weight: 500; margin-top: auto; }
+
+    .alert-msg {
+      display: none;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    /* Condition A: Spinner */
+    .spinner-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid #e5e7eb;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Condition B: Skeleton Screen (mirrors Product Detail layout) */
+    .skel {
+      background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite linear;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skel-hero { width: 100%; height: 185px; border-radius: 16px; margin-bottom: 18px; }
+    .skel-cat { width: 32%; height: 14px; margin-bottom: 10px; }
+    .skel-title { width: 78%; height: 24px; margin-bottom: 12px; }
+    .skel-price { width: 36%; height: 28px; margin-bottom: 18px; }
+    .skel-swatches { display: flex; gap: 10px; margin-bottom: 20px; }
+    .skel-swatch { width: 76px; height: 36px; border-radius: 10px; }
+    .skel-line { width: 100%; height: 14px; margin-bottom: 10px; }
+    .skel-line.short { width: 65%; margin-bottom: 24px; }
+    .skel-btn { width: 100%; height: 48px; border-radius: 12px; margin-top: auto; }
+
+    /* Product Detail View */
+    .detail-hero {
+      width: 100%;
+      height: 185px;
+      border-radius: 16px;
+      background: #eff6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.4rem;
+      margin-bottom: 18px;
+    }
+
+    .detail-price { font-size: 1.55rem; font-weight: 700; color: var(--primary); margin: 6px 0 14px; }
+
+    .color-label { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .color-options { display: flex; gap: 10px; margin-bottom: 18px; }
+    .color-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .color-btn.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .spec-list { list-style: none; margin-bottom: 20px; font-size: 0.9rem; color: #374151; }
+    .spec-list li { padding: 6px 0; border-bottom: 1px solid var(--border); }
+
+    /* Survey Form */
+    .form-group { margin-bottom: 18px; }
+    label.field-label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    .field-hint { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; display: block; }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .likert-scale {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .likert-option input { display: none; }
+    .likert-option span {
+      display: block;
+      text-align: center;
+      padding: 10px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .likert-option input:checked + span {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .likert-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <div class="top-bar">
+      <span>NordicGear Mobile</span>
+      <span id="step-indicator" style="font-size: 0.8rem; opacity: 0.75;">Step 1 / 3</span>
+    </div>
+
+    <!-- VIEW 1: WELCOME & ETHICS / CONSENT -->
+    <section id="view-consent" class="view active">
+      <h1>Mobile Store Usability Study</h1>
+      <p>
+        Thank you for participating in this short usability study conducted by a student at
+        <strong>Umeå University</strong>.
+      </p>
+      <p>
+        You will be asked to find a specific product in a mobile e-commerce prototype, select an option, and then answer a brief questionnaire about your experience.
+      </p>
+      <div class="info-box">
+        <strong>Ethics &amp; Privacy Information:</strong>
+        <ul>
+          <li>Takes approximately <strong>2 minutes</strong>.</li>
+          <li>Participation is completely <strong>voluntary</strong> and you may exit at any time.</li>
+          <li>All responses are <strong>anonymous</strong>; no personally identifiable data is collected.</li>
+          <li>Data is used solely for an academic coursework study.</li>
+        </ul>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="consent-check" />
+        <span>I confirm that I am an active smartphone or computer user and I consent to participate in this anonymous study.</span>
+      </label>
+      <button id="btn-start" class="btn" disabled>Start Usability Test</button>
+    </section>
+
+    <!-- VIEW 2: STOREFRONT (10 PRODUCTS FOR REALISTIC SCROLLING) -->
+    <section id="view-store" class="view">
+      <div class="task-banner">
+        <strong>Your Task:</strong> Find the <strong>AeroSound Pro Headphones</strong>, select the color <strong>Black</strong>, and add it to the cart.
+      </div>
+      <div id="wrong-msg" class="alert-msg">
+        That's a different product — please look for <strong>AeroSound Pro Headphones</strong>.
+      </div>
+      <div class="product-grid">
+        <div class="product-card" data-target="false">
+          <div class="thumb">⌚</div>
+          <div class="prod-cat">Wearables</div>
+          <div class="prod-title">PulseFit Watch 4</div>
+          <div class="prod-cta">View details →</div>
+        </div>
+        <div class="product-card" data-target="false">
+          <div class="thumb">🎒</div>
+          <div class="prod-cat">Accessories</div>
+          <div class="prod-title">Nordic Daypack 20L</div>
+          <div class="prod-cta">View details →</div>
+        </div>
+        <div class="product-card" data-target="false">
+          <div class="thumb">⌨️</div>
+          <div class="prod-cat">Peripherals</div>
+          <div class="prod-title">Tactile Mini Keyboard</div>
+          <div class="prod-cta">View details →</div>
+        </div>
+        <div class="product-card" data-target="false">
+          <div class="thumb">🔋</div>
+          <div class="prod-cat">Power</div>
+          <div class="prod-title">VoltCore 20K Powerbank</div>
+          <div class="prod-cta">View details →</div>
+        </div>
+        <div class="product-card" data-target="false">
+          <div class="thumb">🖱️</div>
+          <div class="prod-cat">Peripherals</div>
+          <div class="prod-title">ErgoGlide Wireless Mouse</div>
+          <div class="prod-cta">View details →</div>
+        </div>
+        <div class="product-card" data-target="false">
+          <div class="thumb">📷</div>
+          <div class="prod-cat">Cameras</div>
+          <div class="prod-title">SnapLite Action Cam</div>
+          <div class="prod-cta">View details →</div>
+        </div>
+        <div class="product-card" data-target="true">
+          <div class="thumb">🎧</div>
+          <div class="prod-cat">Audio</div>
+          <div class="prod-title">AeroSound Pro Headphones</div>
+          <div class="prod-cta">View details →</div>
+        </div>
+        <div class="product-card" data-target="false">
+          <div class="thumb">🔊</div>
+          <div class="prod-cat">Audio</div>
+          <div class="prod-title">BassWave Mini Speaker</div>
+          <div class="prod-cta">View details →</div>
+        </div>
+        <div class="product-card" data-target="false">
+          <div class="thumb">💡</div>
+          <div class="prod-cat">Smart Home</div>
+          <div class="prod-title">LumiDesk LED Lamp</div>
+          <div class="prod-cta">View details →</div>
+        </div>
+        <div class="product-card" data-target="false">
+          <div class="thumb">🔌</div>
+          <div class="prod-cat">Power</div>
+          <div class="prod-title">GaN 65W Fast Charger</div>
+          <div class="prod-cta">View details →</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3A: LOADING SPINNER (3.5s) -->
+    <section id="view-loading-spinner" class="view">
+      <div class="spinner-wrap">
+        <div class="spinner"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3B: SKELETON SCREEN (3.5s) -->
+    <section id="view-loading-skeleton" class="view">
+      <div class="skel skel-hero"></div>
+      <div class="skel skel-cat"></div>
+      <div class="skel skel-title"></div>
+      <div class="skel skel-price"></div>
+      <div class="skel-swatches">
+        <div class="skel skel-swatch"></div>
+        <div class="skel skel-swatch"></div>
+        <div class="skel skel-swatch"></div>
+      </div>
+      <div class="skel skel-line"></div>
+      <div class="skel skel-line short"></div>
+      <div class="skel skel-btn"></div>
+    </section>
+
+    <!-- VIEW 4: PRODUCT DETAIL PAGE -->
+    <section id="view-product" class="view">
+      <div class="detail-hero">🎧</div>
+      <div class="prod-cat">Audio · In Stock</div>
+      <h1 style="margin-top: 4px; margin-bottom: 0;">AeroSound Pro Headphones</h1>
+      <div class="detail-price">$149.00</div>
+
+      <div class="color-label">Select Color:</div>
+      <div class="color-options">
+        <button type="button" class="color-btn" data-color="Silver">Silver</button>
+        <button type="button" class="color-btn" data-color="Black">Black</button>
+        <button type="button" class="color-btn" data-color="Navy">Navy</button>
+      </div>
+      <div id="color-msg" class="alert-msg">
+        Please select the color <strong>Black</strong> before adding to cart.
+      </div>
+
+      <ul class="spec-list">
+        <li>Active Noise Cancellation (ANC)</li>
+        <li>Up to 38 hours battery life</li>
+        <li>Bluetooth 5.3 &amp; USB-C Fast Charge</li>
+      </ul>
+      <button id="btn-add-cart" class="btn">Add to Cart</button>
+    </section>
+
+    <!-- VIEW 5: POST-TASK SURVEY -->
+    <section id="view-survey" class="view">
+      <h1>Short Questionnaire</h1>
+      <p style="margin-bottom: 16px;">Please answer based on your immediate impression.</p>
+
+      <form id="survey-form">
+        <!-- Cover Question 1 -->
+        <div class="form-group">
+          <label class="field-label" for="findability">1. How easy was it to find the product in the store?</label>
+          <select id="findability" required>
+            <option value="" disabled selected>Select an option...</option>
+            <option value="Very easy">Very easy</option>
+            <option value="Easy">Easy</option>
+            <option value="Neutral">Neutral</option>
+            <option value="Difficult">Difficult</option>
+            <option value="Very difficult">Very difficult</option>
+          </select>
+        </div>
+
+        <!-- Cover Question 2 -->
+        <div class="form-group">
+          <label class="field-label" for="visual-clarity">2. How clear was the layout on the product page?</label>
+          <select id="visual-clarity" required>
+            <option value="" disabled selected>Select an option...</option>
+            <option value="Very clear">Very clear</option>
+            <option value="Clear">Clear</option>
+            <option value="Neutral">Neutral</option>
+            <option value="Unclear">Unclear</option>
+            <option value="Very unclear">Very unclear</option>
+          </select>
+        </div>
+
+        <!-- RQ1: Perceived Waiting Time -->
+        <div class="form-group">
+          <label class="field-label" for="estimated-time">
+            3. Roughly how many seconds did the product page take to load after you clicked it?
+          </label>
+          <span class="field-hint">Enter your best estimate in seconds (decimals allowed, e.g., 2.5).</span>
+          <input type="number" id="estimated-time" step="0.1" min="0" max="120" placeholder="e.g., 3.0" required />
+        </div>
+
+        <!-- RQ2: Task Frustration (7-point Likert) -->
+        <div class="form-group">
+          <label class="field-label">4. How frustrated did you feel while waiting for the page to load?</label>
+          <div class="likert-scale">
+            <label class="likert-option"><input type="radio" name="frustration" value="1" required /><span>1</span></label>
+            <label class="likert-option"><input type="radio" name="frustration" value="2" /><span>2</span></label>
+            <label class="likert-option"><input type="radio" name="frustration" value="3" /><span>3</span></label>
+            <label class="likert-option"><input type="radio" name="frustration" value="4" /><span>4</span></label>
+            <label class="likert-option"><input type="radio" name="frustration" value="5" /><span>5</span></label>
+            <label class="likert-option"><input type="radio" name="frustration" value="6" /><span>6</span></label>
+            <label class="likert-option"><input type="radio" name="frustration" value="7" /><span>7</span></label>
+          </div>
+          <div class="likert-labels">
+            <span>1 = Not at all frustrated</span>
+            <span>7 = Extremely frustrated</span>
+          </div>
+        </div>
+
+        <hr class="divider" />
+        <h2>Background Information</h2>
+
+        <div class="form-group">
+          <label class="field-label" for="age">Age</label>
+          <input type="number" id="age" min="13" max="100" placeholder="Your age" required />
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="gender">Gender</label>
+          <select id="gender" required>
+            <option value="" disabled selected>Select an option...</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Non-binary">Non-binary</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="tech-level">General Technical Proficiency</label>
+          <select id="tech-level" required>
+            <option value="" disabled selected>Select an option...</option>
+            <option value="1 - Beginner">1 – Beginner</option>
+            <option value="2 - Basic">2 – Basic</option>
+            <option value="3 - Intermediate">3 – Intermediate</option>
+            <option value="4 - Advanced">4 – Advanced</option>
+            <option value="5 - Expert">5 – Expert</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="vision">Vision</label>
+          <select id="vision" required>
+            <option value="" disabled selected>Select an option...</option>
+            <option value="Normal">Normal</option>
+            <option value="Corrected-to-normal">Corrected-to-normal (glasses/contacts)</option>
+            <option value="Visually impaired">Visually impaired</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn">Submit Answers</button>
+      </form>
+    </section>
+
+    <!-- VIEW 6: DEBRIEFING -->
+    <section id="view-debrief" class="view">
+      <h1>Thank You for Participating!</h1>
+      <p>Your anonymous response has been recorded.</p>
+      <div class="info-box">
+        <strong>Study Debriefing (True Purpose):</strong>
+        <p style="margin-top: 6px; margin-bottom: 8px;">
+          To prevent conscious second-counting, the task was framed as a product findability test. In reality, this study investigates how different loading indicators affect <strong>perceived waiting time</strong> and <strong>user frustration</strong>.
+        </p>
+        <p style="margin-bottom: 0;">
+          You were randomly assigned to the <strong id="debrief-condition"></strong> condition, and the simulated loading delay was fixed at exactly <strong>3.5 seconds</strong>.
+        </p>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--muted);">
+        You may now close this tab. Thank you for helping with this study!
+      </p>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // KLISTRA IN DIN GOOGLE APPS SCRIPT WEB APP URL HÄR:
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyFpJiuMjxaDTVmMYf9QQxiD-v1BsFPP-uxxV1cgN-GKqhh_blPm1E1Bcqy7twE1sTQ/exec";
+    // =========================================================
+
+    const DELAY_MS = 3500;
+    const params = new URLSearchParams(window.location.search);
+
+    const forcedCondition = params.get("condition");
+    const condition =
+      forcedCondition === "spinner" || forcedCondition === "skeleton"
+        ? forcedCondition
+        : Math.random() < 0.5
+        ? "spinner"
+        : "skeleton";
+
+    let selectedColor = "";
+
+    function showView(id, stepText) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (stepText) document.getElementById("step-indicator").textContent = stepText;
+      window.scrollTo(0, 0);
+    }
+
+    // Step 1: Consent
+    const consentCheck = document.getElementById("consent-check");
+    const btnStart = document.getElementById("btn-start");
+    consentCheck.addEventListener("change", () => {
+      btnStart.disabled = !consentCheck.checked;
+    });
+
+    btnStart.addEventListener("click", () => {
+      showView("view-store", "Step 2 / 3");
+    });
+
+    // Step 2: Storefront click
+    document.querySelectorAll(".product-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        if (card.dataset.target !== "true") {
+          document.getElementById("wrong-msg").style.display = "block";
+          return;
+        }
+        document.getElementById("wrong-msg").style.display = "none";
+
+        const loadingViewId =
+          condition === "spinner" ? "view-loading-spinner" : "view-loading-skeleton";
+        // Keep "Step 2 / 3" unchanged so attention isn't drawn to loading
+        showView(loadingViewId, "Step 2 / 3");
+
+        setTimeout(() => {
+          showView("view-product", "Step 2 / 3");
+        }, DELAY_MS);
+      });
+    });
+
+    // Step 2b: Product page color selection & Add to Cart
+    document.querySelectorAll(".color-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".color-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedColor = btn.dataset.color;
+        document.getElementById("color-msg").style.display = "none";
+      });
+    });
+
+    document.getElementById("btn-add-cart").addEventListener("click", () => {
+      if (selectedColor !== "Black") {
+        document.getElementById("color-msg").style.display = "block";
+        return;
+      }
+      showView("view-survey", "Step 3 / 3");
+    });
+
+    // Step 3: Submit Survey
+    document.getElementById("survey-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("btn-submit");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      const payload = {
+        timestamp: new Date().toISOString(),
+        condition: condition,
+        actualDelaySec: DELAY_MS / 1000,
+        estimatedTimeSec: parseFloat(document.getElementById("estimated-time").value),
+        frustration: parseInt(document.querySelector('input[name="frustration"]:checked').value, 10),
+        findability: document.getElementById("findability").value,
+        visualClarity: document.getElementById("visual-clarity").value,
+        age: parseInt(document.getElementById("age").value, 10),
+        gender: document.getElementById("gender").value,
+        techLevel: document.getElementById("tech-level").value,
+        vision: document.getElementById("vision").value,
+        screenWidth: window.innerWidth,
+        deviceType: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "Mobile" : "Desktop"
+      };
+
+      console.log("Collected response:", payload);
+
+      if (GOOGLE_SCRIPT_URL) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.error("Error submitting to Google Sheets:", err);
+        }
+      }
+
+      document.getElementById("debrief-condition").textContent =
+        condition === "spinner" ? "Loading Spinner" : "Skeleton Screen";
+      showView("view-debrief", "Completed");
+    });
+  </script>
+</body>
+</html>
